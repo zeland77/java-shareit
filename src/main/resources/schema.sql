@@ -1,0 +1,44 @@
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(40) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS requests (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    description VARCHAR(200) NOT NULL,
+    requestor_id BIGINT,
+    CONSTRAINT fk_requests_requestor_id FOREIGN KEY (requestor_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS items (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(40) NOT NULL,
+    description VARCHAR(200) NOT NULL,
+    is_available BOOLEAN DEFAULT TRUE,
+    owner_id BIGINT,
+    request_id BIGINT,
+    CONSTRAINT fk_items_owner_id FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_items_request_id FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS comments (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    text VARCHAR(200) NOT NULL,
+    item_id BIGINT,
+    author_id BIGINT,
+    created TIMESTAMP WITHOUT TIME ZONE,
+    CONSTRAINT fk_comments_item_id FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE,
+    CONSTRAINT fk_comments_author_id FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS booking (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    start_date TIMESTAMP WITHOUT TIME ZONE,
+    end_date TIMESTAMP WITHOUT TIME ZONE,
+    item_id BIGINT,
+    booker_id BIGINT,
+    status VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_booking_item_id FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE,
+    CONSTRAINT fk_booking_booker_id FOREIGN KEY (booker_id) REFERENCES users(id) ON DELETE CASCADE
+);

@@ -1,5 +1,7 @@
 package ru.practicum.shareit.item;
 
+import ru.practicum.shareit.item.dto.CommentDto;
+import ru.practicum.shareit.item.dto.ItemCommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.ItemDtoForUpdate;
 
@@ -7,11 +9,13 @@ import java.util.List;
 
 public interface ItemService {
 
-    List<ItemDto> getItems(Long userId);
+    List<ItemCommentDto> getItems(Long userId);
 
-    ItemDto getItem(Long id);
+    ItemCommentDto getItem(Long userId, Long id);
 
     ItemDto addNewItem(Long userId, ItemDto itemDto);
+
+    CommentDto addNewComment(Long userId, Long itemId, CommentDto commentDto);
 
     void deleteItem(Long userId, Long id);
 

@@ -1,10 +1,12 @@
 package ru.practicum.shareit.user;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.NotFoundException;
+import ru.practicum.shareit.user.model.User;
 
 import java.util.List;
 
@@ -22,26 +24,27 @@ class UserServiceImpl implements UserService {
 
     @Override
     public UserDto getUser(Long id) {
-        return userMapper.toDto(userRepository.getUser(id)
+        return userMapper.toDto(userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id = " + id + " не найден")));
     }
 
+    @Transactional
     @Override
     public UserDto saveUser(UserDto userDto) {
-        if (userRepository.isEmailPresent(userDto.getEmail())) {
+        if (userRepository.existsByEmail(userDto.getEmail())) {
             throw new ConflictException("Пользователь с таким email уже существует");
         }
-        return userMapper.toDto(userRepository.save(userMapper.toEntity(userDto))
-                .orElseThrow(() -> new NotFoundException("Не удалось сохранить пользователя")));
+        return userMapper.toDto(userRepository.save(userMapper.toEntity(userDto)));
     }
 
+    @Transactional
     @Override
     public UserDto update(Long id, UserDtoForUpdate userDtoForUpdate) {
-        User user = userRepository.getUser(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id = " + id + " не найден"));
 
         if (userDtoForUpdate.getEmail() != null) {
-            if (userRepository.isEmailPresent(userDtoForUpdate.getEmail(), user)) {
+            if (userRepository.existsByEmailAndIdNot(userDtoForUpdate.getEmail(), user.getId())) {
                 throw new ConflictException("Пользователь с таким email уже существует");
             }
             user.setEmail(userDtoForUpdate.getEmail());
@@ -50,16 +53,14 @@ class UserServiceImpl implements UserService {
             user.setName(userDtoForUpdate.getName());
         }
 
-        return userMapper.toDto(userRepository.update(user)
-                .orElseThrow(() -> new NotFoundException("Пользователь с id = " + id + " не найден")));
+        return userMapper.toDto(userRepository.save(user));
     }
 
     @Override
     public void delete(Long id) {
-        userRepository.findAll().stream()
-                .filter(u -> u.getId().equals(id))
-                .findFirst()
+        userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id = " + id + " не найден"));
-        userRepository.delete(id);
+        userRepository.deleteById(id);
     }
+
 }
