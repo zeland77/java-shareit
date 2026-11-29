@@ -73,6 +73,7 @@ public class ErrorHandler {
         errors.put("ошибка", e.getMessage());
         return errors;
     }
+
     @ExceptionHandler(ConflictException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public Map<String, String> handleConflict(ConflictException e) {

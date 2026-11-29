@@ -17,6 +17,6 @@ public interface CommentMapper {
     Comment toEntity(CommentDto commentDto);
 
     @Mapping(source = "author.name", target = "authorName")
-    List<CommentDto> toDtoList(List<Comment> Comments);
+    List<CommentDto> toDtoList(List<Comment> comments);
 
 }
