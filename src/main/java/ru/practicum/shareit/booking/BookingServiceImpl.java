@@ -88,8 +88,9 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingDto getBooking(Long bookerId, Long id) {
-        return bookingMapper.toDto(bookingRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Бронирование с id = " + id + " не найдено")));
+        return bookingMapper.toDto(bookingRepository.findByIdAndBooker(id, bookerId)
+                .orElseThrow(() -> new NotFoundException("Бронирование с id = " + id + " не найдено," +
+                        " либо у вас нет права на просмотр этого бронирования")));
     }
 
     @Transactional

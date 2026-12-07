@@ -34,11 +34,19 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findAllByItem_OwnerAndStartAfterOrderByStartDesc(Long ownerId, LocalDateTime now);
 
     @Query("SELECT b FROM Booking b " +
-            "WHERE b.item.id = :ownerId " +
+            "WHERE b.id = :id " +
+            "AND (b.booker.id = :bookerId " +
+            "OR b.item.owner = :bookerId)")
+    Optional<Booking> findByIdAndBooker(@Param("id") Long id,
+                                        @Param("bookerId") Long bookerId);
+
+    @Query("SELECT b FROM Booking b " +
+            "WHERE b.item.owner = :ownerId " +
             "AND b.end >= :now " +
             "AND b.start <= :now " +
             "ORDER BY b.start DESC")
-    List<Booking> findCurrentBookingsByOwner(@Param("ownerId") Long ownerId, @Param("now") LocalDateTime now);
+    List<Booking> findCurrentBookingsByOwner(@Param("ownerId") Long ownerId,
+                                             @Param("now") LocalDateTime now);
 
     boolean existsByBooker_idAndItem_idAndStatusAndStartBefore(
             Long bookerId,
@@ -62,5 +70,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     );
 
     List<Booking> findByItemIdIn(List<Long> itemIds);
+
+    List<Booking> findByItemIdInAndStatusIn(List<Long> itemIds, List<Status> statuses);
 
 }

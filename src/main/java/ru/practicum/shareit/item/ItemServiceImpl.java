@@ -44,7 +44,8 @@ public class ItemServiceImpl implements ItemService {
                 .map(ItemCommentDto::getId)
                 .collect(Collectors.toList());
 
-        Map<Long, List<Booking>> bookingsByItemId = bookingRepository.findByItemIdIn(itemCommentIds)
+        Map<Long, List<Booking>> bookingsByItemId = bookingRepository.findByItemIdInAndStatusIn(itemCommentIds,
+                        List.of(Status.WAITING, Status.APPROVED))
                 .stream()
                 .collect(Collectors.groupingBy(b -> b.getItem().getId()));
 
@@ -60,7 +61,7 @@ public class ItemServiceImpl implements ItemService {
                         .orElse(null)));
 
         listItemCommentDto.forEach(iDto ->
-                iDto.setLastBooking(bookingsByItemId.getOrDefault(iDto.getId(), Collections.emptyList())
+                iDto.setNextBooking(bookingsByItemId.getOrDefault(iDto.getId(), Collections.emptyList())
                         .stream()
                         .map(Booking::getStart)
                         .filter(Objects::nonNull)
