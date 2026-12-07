@@ -48,7 +48,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findCurrentBookingsByOwner(@Param("ownerId") Long ownerId,
                                              @Param("now") LocalDateTime now);
 
-    boolean existsByBooker_idAndItem_idAndStatusAndStartBefore(
+    boolean existsByBooker_idAndItem_idAndStatusAndEndBefore(
             Long bookerId,
             Long itemId,
             Status status,

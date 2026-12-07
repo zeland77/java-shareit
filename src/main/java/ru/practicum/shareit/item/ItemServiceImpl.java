@@ -126,7 +126,7 @@ public class ItemServiceImpl implements ItemService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id = " + userId + " не найден"));
 
-        if (!bookingRepository.existsByBooker_idAndItem_idAndStatusAndStartBefore(
+        if (!bookingRepository.existsByBooker_idAndItem_idAndStatusAndEndBefore(
                 userId,
                 itemId,
                 Status.APPROVED,
