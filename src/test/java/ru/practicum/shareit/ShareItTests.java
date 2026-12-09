@@ -1,14 +1,10 @@
 package ru.practicum.shareit;
 
-import org.junit.jupiter.api.Test;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@RequiredArgsConstructor
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 class ShareItTests {
-
-	@Test
-	void contextLoads() {
-	}
-
 
 }

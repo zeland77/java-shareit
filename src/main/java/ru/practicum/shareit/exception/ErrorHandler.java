@@ -66,6 +66,14 @@ public class ErrorHandler {
         return errors;
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Map<String, String> handleNotFound(ForbiddenException e) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("ошибка", e.getMessage());
+        return errors;
+    }
+
     @ExceptionHandler(ConflictException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public Map<String, String> handleConflict(ConflictException e) {
