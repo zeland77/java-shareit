@@ -3,7 +3,6 @@ package ru.practicum.shareit.request.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import ru.practicum.shareit.item.model.Item;
-import ru.practicum.shareit.request.dto.ItemDtoForRequest;
 
 import java.time.LocalDateTime;
 import java.util.Set;
