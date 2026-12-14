@@ -9,10 +9,13 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.booking.BookingRepository;
 import ru.practicum.shareit.booking.model.Booking;
 import ru.practicum.shareit.booking.Status;
+import ru.practicum.shareit.exception.NotFoundException;
+import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemCommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
+import ru.practicum.shareit.item.dto.ItemDtoForUpdate;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.item.ItemService;
 import ru.practicum.shareit.user.UserRepository;
@@ -23,6 +26,7 @@ import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @Transactional
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
@@ -126,4 +130,50 @@ class ItemServiceImplIntegrationTest {
         assertThat(found, hasSize(1));
         assertThat(found.get(0).getId(), equalTo(item1.getId()));
     }
+
+    @Test
+    void testItemCrudAndExceptions() {
+        // 1. Создание вещи через сервис и ошибка для несуществующего пользователя
+        ItemDto newItemDto = new ItemDto();
+        newItemDto.setName("Пила");
+        newItemDto.setDescription("Ручная пила");
+        newItemDto.setAvailable(true);
+
+        assertThrows(NotFoundException.class, () -> itemService.addNewItem(999999L, newItemDto));
+        ItemDto created = itemService.addNewItem(owner.getId(), newItemDto);
+        assertThat(created.getId(), notNullValue());
+
+        // 2. Получение вещи владельцем и посторонним пользователем
+        ItemCommentDto byOwner = itemService.getItem(owner.getId(), created.getId());
+        assertThat(byOwner.getName(), equalTo("Пила"));
+
+        ItemCommentDto byOther = itemService.getItem(booker.getId(), created.getId());
+        assertThat(byOther.getLastBooking(), nullValue());
+
+        assertThrows(NotFoundException.class, () -> itemService.getItem(owner.getId(), 999999L));
+
+        // 3. Обновление вещи (и ошибка при попытке обновить чужую вещь)
+        ItemDtoForUpdate updateDto = new ItemDtoForUpdate();
+        updateDto.setName("Новая пила");
+        updateDto.setDescription("Новое описание");
+        updateDto.setAvailable(false);
+
+        assertThrows(NotFoundException.class, () -> itemService.update(booker.getId(), created.getId(), updateDto));
+        ItemDto updated = itemService.update(owner.getId(), created.getId(), updateDto);
+        assertThat(updated.getName(), equalTo("Новая пила"));
+        assertThat(updated.getAvailable(), equalTo(false));
+
+        // 4. Пустой поисковый запрос и отзыв без завершенной аренды
+        assertThat(itemService.search(""), empty());
+        assertThat(itemService.search(null), empty());
+
+        CommentDto badComment = new CommentDto();
+        badComment.setText("Не брал, но осуждаю");
+        assertThrows(ValidationException.class, () -> itemService.addNewComment(booker.getId(), created.getId(), badComment));
+
+        // 5. Удаление вещи
+        itemService.deleteItem(owner.getId(), created.getId());
+        assertThrows(NotFoundException.class, () -> itemService.getItem(owner.getId(), created.getId()));
+    }
+
 }

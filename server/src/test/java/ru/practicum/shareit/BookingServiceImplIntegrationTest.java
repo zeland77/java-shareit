@@ -12,6 +12,8 @@ import ru.practicum.shareit.booking.Status;
 import ru.practicum.shareit.booking.dto.BookingDto;
 import ru.practicum.shareit.booking.dto.BookingDtoCreation;
 import ru.practicum.shareit.exception.ForbiddenException;
+import ru.practicum.shareit.exception.NotFoundException;
+import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.user.UserRepository;
@@ -93,5 +95,62 @@ class BookingServiceImplIntegrationTest {
         List<BookingDto> ownerBookings = bookingService.getAllBookingByOwner(owner.getId(), State.ALL);
         assertThat(ownerBookings, hasSize(1));
         assertThat(ownerBookings.get(0).getId(), equalTo(created.getId()));
+    }
+
+    @Test
+    void testAllBookingStatesAndExceptions() {
+        LocalDateTime now = LocalDateTime.now();
+
+        // 1. Попытка забронировать недоступную вещь -> ValidationException
+        Item itemm = new Item();
+        itemm.setName("Сломанная дрель");
+        itemm.setDescription("Не работает");
+        itemm.setAvailable(false);
+        itemm.setOwner(owner.getId());
+        Item unavailableItem = itemRepository.save(itemm);
+
+        BookingDtoCreation badItemBooking = new BookingDtoCreation();
+        badItemBooking.setItemId(unavailableItem.getId());
+        badItemBooking.setStart(now.plusDays(1));
+        badItemBooking.setEnd(now.plusDays(2));
+        assertThrows(ValidationException.class, () -> bookingService.addBooking(booker.getId(), badItemBooking));
+
+        // 2. Некорректные даты (start >= end) -> ValidationException
+        BookingDtoCreation badDatesBooking = new BookingDtoCreation();
+        badDatesBooking.setItemId(item.getId());
+        badDatesBooking.setStart(now.plusDays(2));
+        badDatesBooking.setEnd(now.plusDays(1));
+        assertThrows(ValidationException.class, () -> bookingService.addBooking(booker.getId(), badDatesBooking));
+
+        // 3. Создаем бронирование и отклоняем его (approved = false) -> REJECTED
+        BookingDtoCreation validDto = new BookingDtoCreation();
+        validDto.setItemId(item.getId());
+        validDto.setStart(now.plusDays(1));
+        validDto.setEnd(now.plusDays(2));
+        BookingDto rejected = bookingService.addBooking(booker.getId(), validDto);
+
+        BookingDto updatedRejected = bookingService.updateBooking(owner.getId(), rejected.getId(), false);
+        assertThat(updatedRejected.getStatus(), equalTo(Status.REJECTED));
+
+        // 4. Прогоняем все оставшиеся switch-ветки для арендатора и владельца
+        assertThat(bookingService.getAllBooking(booker.getId(), State.REJECTED), hasSize(1));
+        assertThat(bookingService.getAllBooking(booker.getId(), State.PAST), empty());
+        assertThat(bookingService.getAllBooking(booker.getId(), State.CURRENT), empty());
+
+        assertThat(bookingService.getAllBookingByOwner(owner.getId(), State.REJECTED), hasSize(1));
+        assertThat(bookingService.getAllBookingByOwner(owner.getId(), State.PAST), empty());
+        assertThat(bookingService.getAllBookingByOwner(owner.getId(), State.CURRENT), empty());
+        assertThat(bookingService.getAllBookingByOwner(owner.getId(), State.FUTURE), hasSize(1));
+        assertThat(bookingService.getAllBookingByOwner(owner.getId(), State.WAITING), empty());
+
+        // Владелец без вещей -> NotFoundException
+        assertThrows(NotFoundException.class, () -> bookingService.getAllBookingByOwner(booker.getId(), State.ALL));
+
+        // 5. Получение бронирования по ID и удаление
+        BookingDto found = bookingService.getBooking(booker.getId(), rejected.getId());
+        assertThat(found.getId(), equalTo(rejected.getId()));
+
+        bookingService.deleteBooking(booker.getId(), rejected.getId());
+        assertThrows(NotFoundException.class, () -> bookingService.getBooking(booker.getId(), rejected.getId()));
     }
 }

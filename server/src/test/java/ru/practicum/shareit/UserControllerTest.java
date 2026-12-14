@@ -126,4 +126,14 @@ class UserControllerTest {
 
         verify(userService, times(1)).delete(1L);
     }
+
+    @Test
+    void getUser_whenNotFound_shouldReturn404() throws Exception {
+        when(userService.getUser(99L)).thenThrow(new ru.practicum.shareit.exception.NotFoundException("Не найден"));
+
+        mvc.perform(get("/users/99")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
 }
