@@ -11,6 +11,7 @@ import ru.practicum.shareit.item.mapper.ItemCommentMapper;
 import ru.practicum.shareit.item.mapper.ItemMapper;
 import ru.practicum.shareit.item.model.Comment;
 import ru.practicum.shareit.item.model.Item;
+import ru.practicum.shareit.request.dto.ItemDtoForRequest;
 import ru.practicum.shareit.request.dto.ItemRequestDto;
 import ru.practicum.shareit.request.mapper.ItemRequestMapper;
 import ru.practicum.shareit.request.model.ItemRequest;
@@ -19,6 +20,7 @@ import ru.practicum.shareit.user.UserMapper;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -121,6 +123,36 @@ class AllMappersTest {
         assertNotNull(reqEntity);
         assertNotNull(itemRequestMapper.toDto(reqEntity));
         assertEquals(1, itemRequestMapper.toDtoList(List.of(reqEntity)).size());
-    }
 
+        ItemDtoForRequest itemDtoForReq = new ItemDtoForRequest();
+        itemDtoForReq.setId(1L);
+        itemDtoForReq.setName("Дрель");
+        itemDtoForReq.setOwner(2L);
+
+        ItemRequestDto reqDto1 = new ItemRequestDto();
+        reqDto1.setId(1L);
+        reqDto1.setDescription("Запрос");
+        reqDto1.setCreated(LocalDateTime.now());
+        reqDto1.setItems(Set.of(itemDtoForReq));
+
+        // Передаем именно reqDto1 (с заполненным Set) и сразу маппим обратно в DTO!
+        ItemRequest mappedWithItems = itemRequestMapper.toEntity(reqDto1);
+        assertNotNull(mappedWithItems);
+        assertNotNull(itemRequestMapper.toDto(mappedWithItems));
+
+        // Передаем Item с заполненным списком комментариев в ItemCommentMapper
+        item.setComments(Set.of(comment));
+        ItemCommentDto mappedWithComments = itemCommentMapper.toDto(item);
+        assertNotNull(mappedWithComments);
+
+        ItemCommentDto icDto = new ItemCommentDto();
+        icDto.setId(1L);
+        icDto.setName("Дрель");
+        icDto.setDescription("Описание");
+        icDto.setAvailable(true);
+        icDto.setComments(List.of(comment));
+
+        assertNotNull(itemCommentMapper.toEntity(icDto));
+        assertNull(itemCommentMapper.toEntity(null));
+    }
 }
