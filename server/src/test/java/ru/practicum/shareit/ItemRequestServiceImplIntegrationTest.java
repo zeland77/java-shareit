@@ -9,9 +9,13 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.request.dto.ItemRequestDto;
 import ru.practicum.shareit.request.ItemRequestService;
+import ru.practicum.shareit.request.mapper.ItemRequestMapper;
+import ru.practicum.shareit.request.model.ItemRequest;
 import ru.practicum.shareit.user.UserRepository;
 import ru.practicum.shareit.user.model.User;
 
+import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -25,6 +29,7 @@ class ItemRequestServiceImplIntegrationTest {
 
     private final ItemRequestService itemRequestService;
     private final UserRepository userRepository;
+    private final ItemRequestMapper itemRequestMapper;
 
     private User requestor;
     private User otherUser;
@@ -78,5 +83,17 @@ class ItemRequestServiceImplIntegrationTest {
         assertThat(foundById.getId(), equalTo(created.getId()));
 
         assertThrows(NotFoundException.class, () -> itemRequestService.getRequest(999999L));
+
+        ItemRequestDto fullReqDto = new ItemRequestDto();
+        fullReqDto.setId(10L);
+        fullReqDto.setDescription("Описание");
+        fullReqDto.setCreated(LocalDateTime.now());
+        fullReqDto.setItems(Collections.emptySet());
+
+        ItemRequest mappedEntity = itemRequestMapper.toEntity(fullReqDto);
+        assertThat(mappedEntity.getDescription(), equalTo("Описание"));
+        assertThat(itemRequestMapper.toEntity(null), nullValue());
+        assertThat(itemRequestMapper.toDto(null), nullValue());
+        assertThat(itemRequestMapper.toDtoList(null), nullValue());
     }
 }

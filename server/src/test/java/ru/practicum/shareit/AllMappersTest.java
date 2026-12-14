@@ -4,16 +4,21 @@ import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import ru.practicum.shareit.booking.BookingMapper;
 import ru.practicum.shareit.item.dto.CommentDto;
+import ru.practicum.shareit.item.dto.ItemCommentDto;
+import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.mapper.CommentMapper;
 import ru.practicum.shareit.item.mapper.ItemCommentMapper;
 import ru.practicum.shareit.item.mapper.ItemMapper;
 import ru.practicum.shareit.item.model.Comment;
+import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.request.dto.ItemRequestDto;
 import ru.practicum.shareit.request.mapper.ItemRequestMapper;
 import ru.practicum.shareit.request.model.ItemRequest;
 import ru.practicum.shareit.user.UserMapper;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,7 +33,7 @@ class AllMappersTest {
 
     @Test
     void testMappersNullAndReverseMapping() {
-        // 1. ItemRequestMapper (закрывает 20 строк)
+        // 1. ItemRequestMapper
         ItemRequestDto reqDto = new ItemRequestDto();
         reqDto.setId(1L);
         reqDto.setDescription("Нужна вещь");
@@ -39,7 +44,7 @@ class AllMappersTest {
         assertNull(itemRequestMapper.toDto(null));
         assertNull(itemRequestMapper.toDtoList(null));
 
-        // 2. ItemMapper, CommentMapper, ItemCommentMapper (закрывает 20 строк)
+        // 2. ItemMapper, CommentMapper, ItemCommentMapper
         CommentDto commentDto = new CommentDto();
         commentDto.setId(1L);
         commentDto.setText("Текст");
@@ -62,4 +67,60 @@ class AllMappersTest {
         assertNull(userMapper.toEntity(null));
         assertNull(userMapper.toDtoList(null));
     }
+
+    @Test
+    void testAllItemAndRequestMappers() {
+        // 1. ItemMapper (null + заполненные объекты)
+        assertNull(itemMapper.toDto(null));
+        assertNull(itemMapper.toEntity(null));
+        assertNull(itemMapper.toDtoList(null));
+
+        ItemDto itemDto = new ItemDto();
+        itemDto.setId(1L);
+        itemDto.setName("Вещь");
+        itemDto.setDescription("Описание");
+        itemDto.setAvailable(true);
+
+        Item item = itemMapper.toEntity(itemDto);
+        assertNotNull(item);
+        assertEquals(1, itemMapper.toDtoList(List.of(item)).size());
+
+        // 2. ItemCommentMapper (null + заполненные объекты)
+        assertNull(itemCommentMapper.toDto(null));
+        assertNull(itemCommentMapper.toDtoList(null));
+
+        ItemCommentDto itemCommentDto = itemCommentMapper.toDto(item);
+        assertNotNull(itemCommentDto);
+        assertEquals(1, itemCommentMapper.toDtoList(List.of(item)).size());
+
+        // 3. CommentMapper (null + заполненные объекты)
+        assertNull(commentMapper.toDto(null));
+        assertNull(commentMapper.toEntity(null));
+
+        CommentDto commentDto = new CommentDto();
+        commentDto.setId(1L);
+        commentDto.setText("Отзыв");
+        commentDto.setCreated(LocalDateTime.now());
+
+        Comment comment = commentMapper.toEntity(commentDto);
+        assertNotNull(comment);
+        assertNotNull(commentMapper.toDto(comment));
+
+        // 4. ItemRequestMapper (null + заполненные объекты)
+        assertNull(itemRequestMapper.toDto(null));
+        assertNull(itemRequestMapper.toEntity(null));
+        assertNull(itemRequestMapper.toDtoList(null));
+
+        ItemRequestDto reqDto = new ItemRequestDto();
+        reqDto.setId(1L);
+        reqDto.setDescription("Запрос");
+        reqDto.setCreated(LocalDateTime.now());
+        reqDto.setItems(Collections.emptySet());
+
+        ItemRequest reqEntity = itemRequestMapper.toEntity(reqDto);
+        assertNotNull(reqEntity);
+        assertNotNull(itemRequestMapper.toDto(reqEntity));
+        assertEquals(1, itemRequestMapper.toDtoList(List.of(reqEntity)).size());
+    }
+
 }
