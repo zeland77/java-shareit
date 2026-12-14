@@ -11,8 +11,6 @@ import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.ItemDtoForUpdate;
 
-import java.util.List;
-
 @Controller
 @RequestMapping(path = "/items")
 @RequiredArgsConstructor
