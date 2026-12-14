@@ -16,6 +16,9 @@ import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemCommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.ItemDtoForUpdate;
+import ru.practicum.shareit.item.mapper.CommentMapper;
+import ru.practicum.shareit.item.mapper.ItemCommentMapper;
+import ru.practicum.shareit.item.mapper.ItemMapper;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.item.ItemService;
 import ru.practicum.shareit.user.UserRepository;
@@ -37,6 +40,9 @@ class ItemServiceImplIntegrationTest {
     private final UserRepository userRepository;
     private final ItemRepository itemRepository;
     private final BookingRepository bookingRepository;
+    private final ItemMapper itemMapper;
+    private final ItemCommentMapper itemCommentMapper;
+    private final CommentMapper commentMapper;
 
     private User owner;
     private User booker;
@@ -174,6 +180,14 @@ class ItemServiceImplIntegrationTest {
         // 5. Удаление вещи
         itemService.deleteItem(owner.getId(), created.getId());
         assertThrows(NotFoundException.class, () -> itemService.getItem(owner.getId(), created.getId()));
+
+        assertThat(itemMapper.toDto(null), nullValue());
+        assertThat(itemMapper.toEntity(null), nullValue());
+        assertThat(itemMapper.toDtoList(null), nullValue());
+        assertThat(itemCommentMapper.toDto(null), nullValue());
+        assertThat(itemCommentMapper.toDtoList(null), nullValue());
+        assertThat(commentMapper.toDto(null), nullValue());
+        assertThat(commentMapper.toEntity(null), nullValue());
     }
 
 }

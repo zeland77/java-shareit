@@ -184,4 +184,26 @@ class ItemControllerTest {
 
         verify(itemService, times(1)).deleteItem(1L, 1L);
     }
+
+    @Test
+    void errorHandler_shouldHandleStandardWebExceptions() throws Exception {
+        // 1. MissingRequestHeaderException -> 400
+        mvc.perform(get("/items")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        // 2. HttpMessageNotReadableException (битый JSON) -> 400
+        mvc.perform(post("/items")
+                        .header("X-Sharer-User-Id", 1L)
+                        .content("{invalid_json")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        // 3. HttpMediaTypeNotSupportedException (text/plain вместо application/json) -> 415
+        mvc.perform(post("/items")
+                        .header("X-Sharer-User-Id", 1L)
+                        .content("plain text")
+                        .contentType(MediaType.TEXT_PLAIN))
+                .andExpect(status().isUnsupportedMediaType());
+    }
 }

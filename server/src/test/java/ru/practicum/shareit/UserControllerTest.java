@@ -136,4 +136,16 @@ class UserControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void errorHandler_shouldHandleAllExceptions() throws Exception {
+        when(userService.getUser(100L)).thenThrow(new ru.practicum.shareit.exception.NotFoundException("Not found"));
+        when(userService.getUser(101L)).thenThrow(new ru.practicum.shareit.exception.ValidationException("Bad request"));
+        when(userService.getUser(102L)).thenThrow(new ru.practicum.shareit.exception.ConflictException("Conflict"));
+        when(userService.getUser(103L)).thenThrow(new ru.practicum.shareit.exception.ForbiddenException("Forbidden"));
+
+        mvc.perform(get("/users/100")).andExpect(status().isNotFound());
+        mvc.perform(get("/users/101")).andExpect(status().isBadRequest());
+        mvc.perform(get("/users/102")).andExpect(status().isConflict());
+        mvc.perform(get("/users/103")).andExpect(status().isForbidden());
+    }
 }

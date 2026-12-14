@@ -150,7 +150,26 @@ class BookingServiceImplIntegrationTest {
         BookingDto found = bookingService.getBooking(booker.getId(), rejected.getId());
         assertThat(found.getId(), equalTo(rejected.getId()));
 
+        // Несуществующая бронь и approved = null при обновлении
+        assertThrows(NotFoundException.class, () -> bookingService.updateBooking(owner.getId(), 999999L, true));
+        assertThrows(ValidationException.class, () -> bookingService.updateBooking(owner.getId(), rejected.getId(), null));
+
         bookingService.deleteBooking(booker.getId(), rejected.getId());
         assertThrows(NotFoundException.class, () -> bookingService.getBooking(booker.getId(), rejected.getId()));
+
+        // Несуществующий пользователь при создании брони
+        BookingDtoCreation unknownBooker = new BookingDtoCreation();
+        unknownBooker.setItemId(item.getId());
+        unknownBooker.setStart(LocalDateTime.now().plusDays(1));
+        unknownBooker.setEnd(LocalDateTime.now().plusDays(2));
+        assertThrows(NotFoundException.class, () -> bookingService.addBooking(999999L, unknownBooker));
+
+        // Несуществующая вещь при создании брони
+        BookingDtoCreation unknownItem = new BookingDtoCreation();
+        unknownItem.setItemId(999999L);
+        unknownItem.setStart(LocalDateTime.now().plusDays(1));
+        unknownItem.setEnd(LocalDateTime.now().plusDays(2));
+        assertThrows(NotFoundException.class, () -> bookingService.addBooking(booker.getId(), unknownItem));
+
     }
 }
