@@ -1,0 +1,16 @@
+package ru.practicum.shareit;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@Slf4j
+@SpringBootApplication
+public class ShareItServer {
+
+	public static void main(String[] args) {
+        log.info("Запуск сервера");
+		SpringApplication.run(ShareItServer.class, args);
+	}
+
+}
