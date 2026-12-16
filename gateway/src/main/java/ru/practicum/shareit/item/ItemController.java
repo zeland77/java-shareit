@@ -51,7 +51,7 @@ public class ItemController {
     @PatchMapping("/{id}")
     public ResponseEntity<Object> update(@Valid @RequestHeader("X-Sharer-User-Id") Long userId,
                                          @Valid @PathVariable("id") Long id,
-                                         @RequestBody ItemDtoForUpdate itemDtoForUpdate) {
+                                         @Valid @RequestBody ItemDtoForUpdate itemDtoForUpdate) {
         return itemClient.update(userId, id, itemDtoForUpdate);
     }
 

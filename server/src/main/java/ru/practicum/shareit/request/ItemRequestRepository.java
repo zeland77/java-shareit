@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface ItemRequestRepository extends JpaRepository<ItemRequest, Long> {
 
-    List<ItemRequest> findByRequestor(Long userId);
+    List<ItemRequest> findByRequestorOrderByCreatedDesc(Long userId);
 
-    List<ItemRequest> findByRequestorNot(Long userId);
+    List<ItemRequest> findByRequestorNotOrderByCreatedDesc(Long userId);
 }

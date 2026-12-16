@@ -19,12 +19,12 @@ public class ItemRequestServiceImpl implements ItemRequestService {
 
     @Override
     public List<ItemRequestDto> getRequestsByUser(Long userId) {
-        return itemRequestMapper.toDtoList(itemRequestRepository.findByRequestor(userId));
+        return itemRequestMapper.toDtoList(itemRequestRepository.findByRequestorOrderByCreatedDesc(userId));
     }
 
     @Override
     public List<ItemRequestDto> getRequestsByOther(Long userId) {
-        return itemRequestMapper.toDtoList(itemRequestRepository.findByRequestorNot(userId));
+        return itemRequestMapper.toDtoList(itemRequestRepository.findByRequestorNotOrderByCreatedDesc(userId));
     }
 
     @Override
